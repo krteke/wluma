@@ -280,7 +280,7 @@ fn select_and_run(
         match attempt.result {
             Ok(()) => return Ok(()),
             Err(error)
-                if probe_is_established(attempt.frames)
+                if probation_complete(attempt.frames, PROBATION_FRAMES)
                     || retry_same_candidate_after_setup_failure(&candidate, &error) =>
             {
                 controller.discard_stale_inputs();
@@ -356,8 +356,8 @@ fn pipewire_candidates() -> Vec<Candidate> {
     ]
 }
 
-fn probe_is_established(frames: usize) -> bool {
-    frames >= PROBATION_FRAMES
+fn probation_complete(frames: usize, required_frames: usize) -> bool {
+    frames >= required_frames
 }
 
 fn retry_same_candidate_after_setup_failure(candidate: &Candidate, error: &anyhow::Error) -> bool {
@@ -447,10 +447,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn probe_requires_several_frames() {
-        assert!(!probe_is_established(0));
-        assert!(!probe_is_established(PROBATION_FRAMES - 1));
-        assert!(probe_is_established(PROBATION_FRAMES));
+    fn probation_requires_the_configured_number_of_frames() {
+        assert!(!probation_complete(0, PROBATION_FRAMES));
+        assert!(!probation_complete(PROBATION_FRAMES - 1, PROBATION_FRAMES));
+        assert!(probation_complete(PROBATION_FRAMES, PROBATION_FRAMES));
     }
 
     #[test]
