@@ -213,12 +213,13 @@ gamma = false
 
 ### Keyboards
 
-Keyboard backlights are automatically discovered under `/sys/class/leds` when their LED device name contains `kbd_backlight`, which covers common Dell, ThinkPad and ASUS devices. They are logged with `RUST_LOG=debug`. Explicit `[[keyboard]]` entries remain available for devices that do not follow this naming convention, and an entry pointing to an automatically discovered path replaces rather than duplicates it. `name` must be unique across all displays and keyboards, while `path` must point to the keyboard LED's sysfs directory:
+Keyboard backlights are automatically discovered under `/sys/class/leds` when their LED device name contains `kbd_backlight`, which covers common Dell, ThinkPad and ASUS devices. They are logged with `RUST_LOG=debug`. Explicit `[[keyboard]]` entries remain available for devices that do not follow this naming convention, and an entry pointing to an automatically discovered path replaces rather than duplicates it. `name` must be unique across all displays and keyboards, while `path` must point to the keyboard LED's sysfs directory. `enabled` defaults to `true`; to exclude an automatically discovered keyboard, configure its path and set `enabled = false`:
 
 ```toml
 [[keyboard]]
 name = "keyboard"
 path = "/sys/class/leds/asus::kbd_backlight"
+enabled = false
 ```
 
 ### Algorithm

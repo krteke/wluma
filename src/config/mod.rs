@@ -260,7 +260,7 @@ fn parse_file_config(file_config: file::Config) -> Result<app::Config> {
             predictor: app::Predictor::Adaptive,
             als_direction: crate::predictor::AlsDirection::Decreasing,
             gamma: false,
-            enabled: true,
+            enabled: k.enabled.unwrap_or(true),
         })
     }));
 
@@ -428,12 +428,13 @@ mod tests {
     }
 
     #[test]
-    fn test_keyboard_uses_decreasing_als_direction() {
+    fn test_keyboard_configuration() {
         let config = parse_config_str(
             r#"
 [[keyboard]]
 name = "keyboard"
 path = "/sys/class/leds/kbd_backlight"
+enabled = false
 "#,
         )
         .unwrap();
@@ -445,6 +446,7 @@ path = "/sys/class/leds/kbd_backlight"
                     output.als_direction,
                     crate::predictor::AlsDirection::Decreasing
                 );
+                assert!(!output.enabled);
             }
             _ => unreachable!(),
         }
